@@ -15,7 +15,13 @@ export function HeaderTitle({ title }: HeaderTitleProps) {
         style={styles.icon}
         resizeMode="contain"
       />
-      <ThemedText style={styles.title}>{title}</ThemedText>
+      <ThemedText
+        style={styles.title}
+        lightColor={AWSColors.secondary}
+        darkColor="#FFFFFF"
+      >
+        {title}
+      </ThemedText>
     </View>
   );
 }
@@ -35,6 +41,5 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 17,
     fontWeight: "600",
-    color: AWSColors.secondary,
   },
 });

@@ -9,6 +9,10 @@ import { ScreenScrollView } from "@/components/ScreenScrollView";
 import { ThemedText } from "@/components/ThemedText";
 import { useTheme } from "@/hooks/useTheme";
 import { Spacing, BorderRadius, AWSColors } from "@/constants/theme";
+import { useAuth } from "@/contexts/AuthContext";
+import { NativeStackNavigationProp } from "@react-navigation/native-stack";
+import { ProfileStackParamList } from "@/navigation/ProfileStackNavigator";
+import { useNavigation } from "@react-navigation/native";
 import {
   getProgress,
   getQuizScores,
@@ -106,6 +110,9 @@ function SettingsRow({
 
 export default function ProfileScreen() {
   const { theme } = useTheme();
+  const { user, logout } = useAuth();
+  const navigation = useNavigation<NativeStackNavigationProp<ProfileStackParamList>>();
+
   const [progress, setProgress] = useState<ProgressData>({
     completedDays: [],
     currentStreak: 0,
@@ -117,7 +124,7 @@ export default function ProfileScreen() {
   const loadData = useCallback(async () => {
     const progressData = await getProgress();
     setProgress(progressData);
-    
+
     const average = await calculateQuizAverage();
     setQuizAverage(average);
   }, []);
@@ -179,6 +186,64 @@ export default function ProfileScreen() {
   const completedDays = progress.completedDays.length;
   const percentage = Math.round((completedDays / 30) * 100);
 
+  if (!user) {
+    return (
+      <ScreenScrollView>
+        <View style={[styles.profileHeader, { backgroundColor: theme.backgroundDefault }]}>
+          <View style={[styles.avatarContainer, { backgroundColor: AWSColors.secondary }]}>
+            <Feather name="user" size={40} color="#FFFFFF" />
+          </View>
+          <ThemedText type="h2" style={{ color: AWSColors.secondary }}>
+            Welcome, Guest
+          </ThemedText>
+          <ThemedText style={[styles.profileSubtitle, { color: theme.textSecondary }]}>
+            Log in to save your progress
+          </ThemedText>
+          <View style={styles.authButtons}>
+            <Pressable
+              style={[styles.authButton, { backgroundColor: AWSColors.primary }]}
+              onPress={() => navigation.navigate("Login")}
+            >
+              <ThemedText style={styles.authButtonText}>Log In</ThemedText>
+            </Pressable>
+            <Pressable
+              style={[styles.authButton, { backgroundColor: theme.backgroundTertiary }]}
+              onPress={() => navigation.navigate("Signup")}
+            >
+              <ThemedText style={[styles.authButtonText, { color: theme.text }]}>Sign Up</ThemedText>
+            </Pressable>
+          </View>
+        </View>
+
+        <View style={styles.aboutSection}>
+          <ThemedText type="h4" style={styles.sectionTitle}>
+            About
+          </ThemedText>
+          <View style={[styles.aboutCard, { backgroundColor: theme.backgroundDefault }]}>
+            <View style={styles.aboutRow}>
+              <ThemedText style={{ color: theme.textSecondary }}>Version</ThemedText>
+              <ThemedText>1.0.0</ThemedText>
+            </View>
+            <View style={[styles.aboutDivider, { backgroundColor: theme.border }]} />
+            <View style={styles.aboutRow}>
+              <ThemedText style={{ color: theme.textSecondary }}>Build</ThemedText>
+              <ThemedText>2024.12</ThemedText>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.footer}>
+          <ThemedText style={[styles.footerText, { color: theme.textSecondary }]}>
+            AWS Challenge Learning App
+          </ThemedText>
+          <ThemedText style={[styles.footerText, { color: theme.textSecondary }]}>
+            Not affiliated with Amazon Web Services
+          </ThemedText>
+        </View>
+      </ScreenScrollView>
+    );
+  }
+
   return (
     <ScreenScrollView>
       <View style={[styles.profileHeader, { backgroundColor: theme.backgroundDefault }]}>
@@ -186,10 +251,10 @@ export default function ProfileScreen() {
           <Feather name="user" size={40} color="#FFFFFF" />
         </View>
         <ThemedText type="h2" style={{ color: AWSColors.secondary }}>
-          AWS Learner
+          {user.name}
         </ThemedText>
         <ThemedText style={[styles.profileSubtitle, { color: theme.textSecondary }]}>
-          30-Day Challenge Participant
+          {user.email}
         </ThemedText>
       </View>
 
@@ -231,7 +296,7 @@ export default function ProfileScreen() {
             <View
               style={[
                 styles.progressFill,
-                { 
+                {
                   backgroundColor: AWSColors.primary,
                   width: `${percentage}%`,
                 },
@@ -308,6 +373,13 @@ export default function ProfileScreen() {
           Settings
         </ThemedText>
         <View style={[styles.settingsCard, { backgroundColor: theme.backgroundDefault }]}>
+          <SettingsRow
+            icon="log-out"
+            title="Log Out"
+            subtitle="Sign out of your account"
+            onPress={logout}
+          />
+          <View style={[styles.settingsDivider, { backgroundColor: theme.border }]} />
           <SettingsRow
             icon="bell"
             title="Daily Reminders"
@@ -510,5 +582,24 @@ const styles = StyleSheet.create({
   footerText: {
     fontSize: 12,
     marginBottom: Spacing.xs,
+  },
+  authButtons: {
+    flexDirection: 'row',
+    gap: Spacing.md,
+    marginTop: Spacing.lg,
+    width: '100%',
+    paddingHorizontal: Spacing.lg,
+  },
+  authButton: {
+    flex: 1,
+    height: 48,
+    borderRadius: BorderRadius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  authButtonText: {
+    fontWeight: '600',
+    color: '#FFFFFF',
+    fontSize: 16,
   },
 });

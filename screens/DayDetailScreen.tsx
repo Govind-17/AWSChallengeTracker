@@ -105,15 +105,15 @@ function QuizSection({
     if (Object.keys(answers).length < questions.length) {
       return;
     }
-    
+
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setSubmitted(true);
     setShowResults(true);
-    
+
     const score = questions.reduce((acc, q) => {
       return acc + (answers[q.id] === q.correctIndex ? 1 : 0);
     }, 0);
-    
+
     await saveQuizScore(dayId, score, questions.length);
     onComplete(score, questions.length);
   };
@@ -140,8 +140,8 @@ function QuizSection({
                 score === questions.length
                   ? AWSColors.success + "20"
                   : score >= questions.length / 2
-                  ? AWSColors.primary + "20"
-                  : AWSColors.error + "20",
+                    ? AWSColors.primary + "20"
+                    : AWSColors.error + "20",
             },
           ]}
         >
@@ -152,8 +152,8 @@ function QuizSection({
               score === questions.length
                 ? AWSColors.success
                 : score >= questions.length / 2
-                ? AWSColors.primary
-                : AWSColors.error
+                  ? AWSColors.primary
+                  : AWSColors.error
             }
           />
           <ThemedText style={styles.resultText}>
@@ -170,12 +170,12 @@ function QuizSection({
           <ThemedText style={styles.questionText}>
             {qIndex + 1}. {question.question}
           </ThemedText>
-          
+
           {question.options.map((option, oIndex) => {
             const isSelected = answers[question.id] === oIndex;
             const isCorrect = question.correctIndex === oIndex;
             const showCorrectness = submitted && isSelected;
-            
+
             let optionStyle = { backgroundColor: theme.backgroundDefault };
             if (submitted) {
               if (isCorrect) {
@@ -224,7 +224,7 @@ function QuizSection({
               </Pressable>
             );
           })}
-          
+
           {submitted && (
             <View style={[styles.explanationBox, { backgroundColor: theme.backgroundDefault }]}>
               <Feather name="info" size={16} color={AWSColors.accent} />
@@ -306,7 +306,7 @@ function NotesSection({
           My Notes
         </ThemedText>
       </View>
-      
+
       <View style={[styles.notesCard, { backgroundColor: theme.backgroundSecondary }]}>
         <TextInput
           style={[
@@ -341,7 +341,7 @@ export default function DayDetailScreen({ navigation, route }: DayDetailScreenPr
   const insets = useSafeAreaInsets();
   const tabBarHeight = useBottomTabBarHeight();
   const { dayId } = route.params;
-  
+
   const [dayContent, setDayContent] = useState<DayContent | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [isBookmarked, setIsBookmarked] = useState(false);
@@ -385,15 +385,15 @@ export default function DayDetailScreen({ navigation, route }: DayDetailScreenPr
   const loadData = async () => {
     const progress = await getProgress();
     setIsCompleted(progress.completedDays.includes(dayId));
-    
+
     const notes = await getNotes();
     if (notes[dayId]) {
       setNote(notes[dayId].content);
     }
-    
+
     const bookmarks = await getBookmarks();
     setIsBookmarked(bookmarks.bookmarkedDays.includes(dayId));
-    
+
     const scores = await getQuizScores();
     if (scores[dayId]) {
       setQuizScore({ score: scores[dayId].score, total: scores[dayId].total });
@@ -415,7 +415,7 @@ export default function DayDetailScreen({ navigation, route }: DayDetailScreenPr
     fabScale.value = withSpring(0.9, { damping: 10 }, () => {
       fabScale.value = withSpring(1, { damping: 10 });
     });
-    
+
     const progress = await toggleDayCompletion(dayId);
     setIsCompleted(progress.completedDays.includes(dayId));
   };
@@ -454,7 +454,11 @@ export default function DayDetailScreen({ navigation, route }: DayDetailScreenPr
           <View style={styles.dayBadge}>
             <ThemedText style={styles.dayBadgeText}>Day {dayId}</ThemedText>
           </View>
-          <ThemedText type="h2" style={{ color: AWSColors.secondary }}>
+          <ThemedText
+            type="h2"
+            lightColor={AWSColors.secondary}
+            darkColor="#FFFFFF"
+          >
             {dayContent.title}
           </ThemedText>
           <ThemedText style={[styles.description, { color: theme.textSecondary }]}>
@@ -509,7 +513,7 @@ export default function DayDetailScreen({ navigation, route }: DayDetailScreenPr
                 onPress={() => handleResourcePress(resource.url)}
                 style={({ pressed }) => [
                   styles.resourceChip,
-                  { 
+                  {
                     backgroundColor: theme.backgroundSecondary,
                     opacity: pressed ? 0.7 : 1,
                   },

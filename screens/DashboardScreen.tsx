@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { StyleSheet, View, Pressable } from "react-native";
+import { StyleSheet, View, Pressable, LayoutAnimation, Platform, UIManager } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { NativeStackNavigationProp } from "@react-navigation/native-stack";
 import { Feather } from "@expo/vector-icons";
@@ -32,33 +32,58 @@ function ProgressCard({ progress }: { progress: ProgressData }) {
   const percentage = Math.round((completedCount / totalDays) * 100);
 
   return (
-    <View style={[styles.progressCard, { backgroundColor: theme.backgroundDefault }]}>
+    <View
+      style={[
+        styles.progressCard,
+        { backgroundColor: theme.backgroundDefault },
+      ]}
+    >
       <View style={styles.progressHeader}>
         <View style={styles.progressCircle}>
-          <View style={[styles.progressCircleInner, { borderColor: AWSColors.primary }]}>
-            <ThemedText style={styles.progressCount}>{completedCount}</ThemedText>
-            <ThemedText style={[styles.progressTotal, { color: theme.textSecondary }]}>
+          <View
+            style={[
+              styles.progressCircleInner,
+              { borderColor: AWSColors.primary },
+            ]}
+          >
+            <ThemedText style={styles.progressCount}>
+              {completedCount}
+            </ThemedText>
+            <ThemedText
+              style={[styles.progressTotal, { color: theme.textSecondary }]}
+            >
               / {totalDays}
             </ThemedText>
           </View>
         </View>
         <View style={styles.progressInfo}>
-          <ThemedText type="h2" style={{ color: AWSColors.secondary }}>
+          <ThemedText
+            type="h2"
+            lightColor={AWSColors.secondary}
+            darkColor="#FFFFFF"
+          >
             {percentage}% Complete
           </ThemedText>
           <View style={styles.streakContainer}>
             <Feather name="trending-up" size={16} color={AWSColors.primary} />
-            <ThemedText style={[styles.streakText, { color: theme.textSecondary }]}>
+            <ThemedText
+              style={[styles.streakText, { color: theme.textSecondary }]}
+            >
               {progress.currentStreak} day streak
             </ThemedText>
           </View>
         </View>
       </View>
-      <View style={[styles.progressBar, { backgroundColor: theme.backgroundTertiary }]}>
+      <View
+        style={[
+          styles.progressBar,
+          { backgroundColor: theme.backgroundTertiary },
+        ]}
+      >
         <View
           style={[
             styles.progressFill,
-            { 
+            {
               backgroundColor: AWSColors.primary,
               width: `${percentage}%`,
             },
@@ -67,6 +92,36 @@ function ProgressCard({ progress }: { progress: ProgressData }) {
       </View>
     </View>
   );
+}
+
+
+function ProgressGraph({ totalDays, completedCount }: { totalDays: number; completedCount: number; }) {
+  // Simple bar graph: show 10 segments representing progress
+  const segments = 10;
+  const filled = Math.round((completedCount / totalDays) * segments);
+  return (
+    <View style={{ flexDirection: "row", alignItems: "center", marginVertical: 12 }}>
+      {Array.from({ length: segments }).map((_, i) => (
+        <View
+          key={i}
+          style={{
+            flex: 1,
+            height: 8,
+            marginHorizontal: 3,
+            borderRadius: 4,
+            backgroundColor: i < filled ? AWSColors.primary : "#E6EEF8",
+          }}
+        />
+      ))}
+      <ThemedText style={{ marginLeft: 8 }}>{completedCount}/{totalDays}</ThemedText>
+    </View>
+  );
+}
+
+if (Platform.OS === 'android') {
+  if (UIManager.setLayoutAnimationEnabledExperimental) {
+    UIManager.setLayoutAnimationEnabledExperimental(true);
+  }
 }
 
 function WeekAccordion({
@@ -79,80 +134,69 @@ function WeekAccordion({
   onDayPress: (dayId: number) => void;
 }) {
   const { theme } = useTheme();
-  const [isExpanded, setIsExpanded] = useState(week.id === 1);
-  const rotation = useSharedValue(week.id === 1 ? 180 : 0);
-  const height = useSharedValue(week.id === 1 ? 1 : 0);
+  const [isExpanded, setIsExpanded] = useState(false);
+  const rotation = useSharedValue(0);
 
-  const weekCompletedCount = week.days.filter((d) => completedDays.includes(d)).length;
-  const weekProgress = (weekCompletedCount / week.days.length) * 100;
-
-  const toggleAccordion = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    setIsExpanded(!isExpanded);
-    rotation.value = withSpring(isExpanded ? 0 : 180, { damping: 15 });
-    height.value = withTiming(isExpanded ? 0 : 1, { duration: 300 });
+  const toggle = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    const toExpand = !isExpanded;
+    setIsExpanded(toExpand);
+    rotation.value = withTiming(toExpand ? 180 : 0, { duration: 250 });
   };
 
   const chevronStyle = useAnimatedStyle(() => ({
     transform: [{ rotate: `${rotation.value}deg` }],
   }));
 
-  const contentStyle = useAnimatedStyle(() => ({
-    opacity: height.value,
-    maxHeight: height.value === 0 ? 0 : undefined,
-  }));
+  const weekCompletedCount = week.days.filter((d) => completedDays.includes(d)).length;
 
   return (
-    <View style={[styles.accordionContainer, { backgroundColor: theme.backgroundDefault }]}>
-      <Pressable
-        onPress={toggleAccordion}
-        style={({ pressed }) => [
-          styles.accordionHeader,
-          { opacity: pressed ? 0.7 : 1 },
-        ]}
-      >
+    <View style={[
+      styles.accordionContainer,
+      { backgroundColor: theme.backgroundDefault }
+    ]}>
+      <Pressable onPress={toggle} style={styles.accordionHeader} android_ripple={{ color: '#ddd' }}>
         <View style={styles.accordionHeaderLeft}>
-          <ThemedText type="h4" style={{ color: AWSColors.secondary }}>
+          <ThemedText
+            type="h4"
+            lightColor={AWSColors.secondary}
+            darkColor="#FFFFFF"
+          >
             {week.title}
           </ThemedText>
           <View style={styles.weekProgressRow}>
-            <ThemedText style={[styles.weekProgressText, { color: theme.textSecondary }]}>
+            <ThemedText type="body" style={{ color: theme.textSecondary }}>
               {weekCompletedCount}/{week.days.length} completed
             </ThemedText>
-            <View style={[styles.miniProgressBar, { backgroundColor: theme.backgroundTertiary }]}>
-              <View
-                style={[
-                  styles.miniProgressFill,
-                  { backgroundColor: AWSColors.success, width: `${weekProgress}%` },
-                ]}
-              />
-            </View>
           </View>
         </View>
         <Animated.View style={chevronStyle}>
-          <Feather name="chevron-down" size={24} color={theme.textSecondary} />
+          <Feather name="chevron-down" size={20} color={theme.text} />
         </Animated.View>
       </Pressable>
-      
-      <Animated.View style={[styles.accordionContent, contentStyle]}>
-        {isExpanded && week.days.map((dayId) => {
-          const dayContent = getDayContent(dayId);
-          const isCompleted = completedDays.includes(dayId);
-          
-          return (
-            <DayCard
-              key={dayId}
-              dayId={dayId}
-              title={dayContent?.title || ""}
-              isCompleted={isCompleted}
-              onPress={() => onDayPress(dayId)}
-            />
-          );
-        })}
-      </Animated.View>
+
+      {isExpanded && (
+        <View style={styles.accordionContent}>
+          {week.days.map((dayId) => {
+            const dayContent = getDayContent(dayId);
+            const isCompleted = completedDays.includes(dayId);
+
+            return (
+              <DayCard
+                key={dayId}
+                dayId={dayId}
+                title={dayContent?.title || ""}
+                isCompleted={isCompleted}
+                onPress={() => onDayPress(dayId)}
+              />
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 }
+
 
 function DayCard({
   dayId,
@@ -198,8 +242,10 @@ function DayCard({
         <View
           style={[
             styles.dayNumber,
-            { 
-              backgroundColor: isCompleted ? AWSColors.success : AWSColors.accent,
+            {
+              backgroundColor: isCompleted
+                ? AWSColors.success
+                : AWSColors.accent,
             },
           ]}
         >
@@ -233,7 +279,7 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   useFocusEffect(
     useCallback(() => {
       loadProgress();
-    }, [loadProgress])
+    }, [loadProgress]),
   );
 
   const handleDayPress = (dayId: number) => {
@@ -243,7 +289,7 @@ export default function DashboardScreen({ navigation }: DashboardScreenProps) {
   return (
     <ScreenScrollView>
       <ProgressCard progress={progress} />
-      
+
       {weeks.map((week) => (
         <WeekAccordion
           key={week.id}
@@ -311,7 +357,7 @@ const styles = StyleSheet.create({
   accordionContainer: {
     borderRadius: BorderRadius.md,
     marginBottom: Spacing.md,
-    overflow: "hidden",
+    // Removed overflow: 'hidden' to allow expanded content to appear properly
   },
   accordionHeader: {
     flexDirection: "row",

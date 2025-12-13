@@ -137,7 +137,7 @@ function ResourceCard({ resource }: { resource: Resource }) {
       onPress={handlePress}
       style={({ pressed }) => [
         styles.resourceCard,
-        { 
+        {
           backgroundColor: theme.backgroundSecondary,
           opacity: pressed ? 0.7 : 1,
         },
@@ -166,7 +166,11 @@ function CategorySection({ category }: { category: ResourceCategory }) {
         <View style={[styles.categoryIcon, { backgroundColor: AWSColors.primary + "20" }]}>
           <Feather name={category.icon} size={18} color={AWSColors.primary} />
         </View>
-        <ThemedText type="h3" style={{ color: AWSColors.secondary }}>
+        <ThemedText
+          type="h3"
+          lightColor={AWSColors.secondary}
+          darkColor="#FFFFFF"
+        >
           {category.title}
         </ThemedText>
       </View>
@@ -193,7 +197,12 @@ export default function ResourcesScreen() {
         <View style={[styles.headerIconContainer, { backgroundColor: AWSColors.accent + "20" }]}>
           <Feather name="book-open" size={28} color={AWSColors.accent} />
         </View>
-        <ThemedText type="h2" style={[styles.headerTitle, { color: AWSColors.secondary }]}>
+        <ThemedText
+          type="h2"
+          style={styles.headerTitle}
+          lightColor={AWSColors.secondary}
+          darkColor="#FFFFFF"
+        >
           Learning Resources
         </ThemedText>
         <ThemedText style={[styles.headerDescription, { color: theme.textSecondary }]}>
